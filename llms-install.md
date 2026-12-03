@@ -1,35 +1,52 @@
-# RelayShield MCP Proxy Firewall: install
+# RelayShield MCP: install (for Cline and other agents)
 
-## What it is
+RelayShield gives an agent threat-intelligence checks before it acts: screen a link, a crypto wallet or an email, and look up breach exposure. The checks run against RelayShield's own collection from monitored criminal marketplaces, infostealer log dumps and public indicator feeds.
 
-The RelayShield MCP Proxy Firewall sits between a wallet agent and its MCP servers and screens every write call (send, swap, bridge, batched contract calls) against RelayShield's live threat-intelligence corpus (139 monitored Telegram marketplaces, 800K+ indicators, 10.9M citations) and the tenant's intent binding, before the call reaches the wallet. It works with Coinbase Wallet MCP and the MetaMask Agent Wallet.
+There are two ways to connect. Use Option A unless the user asks for the local server. Option A needs no account, no API key and no install.
 
-## Install the skill
+## Option A: the free hosted server (no key, no install)
 
-Copy the skill into your agent's skills directory:
+Add this entry to `cline_mcp_settings.json`. Keep `"type": "streamableHttp"` exactly as written: a different spelling such as `streamable-http`, or leaving `type` out, makes Cline fall back to SSE, and the connection fails.
 
-```
-# Claude Code / Claude Agent SDK
-cp -r skills/relayshield-mcp-proxy-firewall ~/.claude/skills/
-
-# Or reference it directly from the repo
-# https://github.com/relayshield/relayshield-mcp/tree/main/skills/relayshield-mcp-proxy-firewall
-```
-
-Read `skills/relayshield-mcp-proxy-firewall/SKILL.md` for the full instructions: detection, onboarding, tools, configuration, pricing, and limits.
-
-## Use the hosted proxy (no install)
-
-Every paying tenant gets a dedicated EC2 instance at `<tenant-id>.proxy.relayshield.net` with TLS and a per-tenant token. Point your agent's MCP client at that URL instead of the wallet's MCP server directly. Firewall $49/mo direct (20,000 screened calls included, $0.002 per call above that). MSP $69/mo per client org. Combined Firewall + Agent Verifiers Bundle $109/mo direct. Get started at https://api.relayshield.net/developers or email support@relayshield.net.
-
-## Use the free MCP server (no auth)
-
-The free RelayShield MCP server screens calls against the corpus with no auth:
-
-```
-https://relayshieldadmin-relayshield-free-mcp.hf.space/mcp
+```json
+{
+  "mcpServers": {
+    "relayshield-free-mcp": {
+      "type": "streamableHttp",
+      "url": "https://relayshieldadmin-relayshield-free-mcp.hf.space/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
 ```
 
-## Self-host
+Tools: `check_link`, `check_wallet` and `check_email` need no key. `check_breach` is limited to partner keys.
 
-Clone the repo and follow the README for the self-hosted proxy (port 8090 by default) or the appliance license for Vultr, DigitalOcean, and OpenNebula.
+Check it worked: ask the agent to call `check_link` with `https://example.com`. A clean result with no flags is the expected answer.
+
+## Option B: the local server (stdio, paid tools with a key)
+
+Needs Python 3.10 or newer and `uv`. No clone is needed.
+
+```json
+{
+  "mcpServers": {
+    "relayshield": {
+      "command": "uvx",
+      "args": ["relayshield-mcp"],
+      "env": {
+        "RELAYSHIELD_API_URL": "https://api.relayshield.net"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+`RELAYSHIELD_API_URL` is required. Without a key, only the keyless checks work. To use every tool, add `"RELAYSHIELD_API_KEY": "..."` to `env`, with a key from https://api.relayshield.net/developers. Never write a key into a file that is committed. Pay-per-call access with a USDC payment proof is possible through `RELAYSHIELD_X_PAYMENT` and is optional.
+
+## Not this
+
+The hosted MCP Proxy Firewall (a per-tenant proxy with a bearer token) is a separate product, described in the README. It is not needed for either option above.
