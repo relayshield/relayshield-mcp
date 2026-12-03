@@ -3,6 +3,10 @@
 
 `mcp-name: io.github.nzdsf2-gif/relayshield-mcp`
 
+> **Looking for the RelayShield Firewall?** It screens MCP servers, links and wallets before your agent connects. Free one-command check (`npx relayshield-screen <url>`), a GitHub Action, and a hosted proxy that enforces policy at the tool call: **[github.com/relayshield/relayshield-firewall](https://github.com/relayshield/relayshield-firewall)**
+
+[![relayshield/relayshield-mcp MCP server](https://glama.ai/mcp/servers/relayshield/relayshield-mcp/badges/score.svg)](https://glama.ai/mcp/servers/relayshield/relayshield-mcp)
+
 [RelayShield](https://relayshield.net) security intelligence as an MCP server: plug breach detection, SIM swap detection, domain lookalike monitoring, OAuth supply chain watchlist, and URL/file scanning directly into Claude and any MCP-compatible AI agent.
 
 RelayShield also ships a hosted proxy firewall as a remote MCP server. See [RelayShield MCP Proxy Firewall (remote server)](#relayshield-mcp-proxy-firewall-remote-server) below. It is a different product from this local package, not a duplicate of it.
